@@ -66,10 +66,19 @@
     <footer class="band" id="contact">
       <h2 class="mb-4">Schedule a visit</h2>
       <div class="d-grid d-md-block">
-        <a class="btn btn-light" href="mailto:kelly@apexsharpening.dental"
-          >kelly@apexsharpening.dental</a
+        <!-- main.js turns this into an email link, to hide it from scrapers. -->
+        <a
+          class="btn btn-light"
+          id="email"
+          href="#contact"
+          data-name="kelly"
+          data-domain="apexsharpening.dental"
+          >Email us</a
         >
       </div>
+      <noscript>
+        <p class="mt-3 mb-0">Turn on JavaScript to see our email address.</p>
+      </noscript>
     </footer>
   </body>
 </html>
