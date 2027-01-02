@@ -19,6 +19,7 @@
     "wrangler": "^4.177.0"
   },
   "dependencies": {
+    "@fontsource-variable/nunito": "^6.0.2",
     "@popperjs/core": "^2.11.8",
     "bootstrap": "^5.3.9"
   }
