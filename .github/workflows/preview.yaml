@@ -17,9 +17,9 @@ jobs:
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      deployments: write
+    environment:
+      name: preview
+      url: ${{ steps.preview.outputs.preview-url }}
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -37,12 +37,12 @@ jobs:
         run: npm run build
 
       - name: Deploy preview
+        id: preview
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: preview --name pr-${{ github.event.pull_request.number }}
-          gitHubToken: ${{ github.token }}
 
   cleanup:
     name: Delete preview
