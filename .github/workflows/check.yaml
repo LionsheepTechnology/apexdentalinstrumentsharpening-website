@@ -64,7 +64,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
-      pull-requests: write
+      checks: write
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -77,8 +77,16 @@ jobs:
 
       # Installs and builds both the PR and its base branch.
       - name: Compare size with base branch
+        id: compare
         uses: preactjs/compressed-size-action@f322c295dde06a1cb7ccaef105732dd8a726d1d9 # v2
         with:
           pattern: "dist/**/*"
+          # Report as a check, because a comment emails everyone watching the PR.
+          use-check: true
           # Ignore the hash Vite adds to filenames, e.g. main-BbRluUcX.css.
           strip-hash: '-([\w-]{8})\.\w+$'
+
+      - name: Add comparison to workflow summary
+        env:
+          REPORT: ${{ steps.compare.outputs.comment-body }}
+        run: echo "$REPORT" >> "$GITHUB_STEP_SUMMARY"

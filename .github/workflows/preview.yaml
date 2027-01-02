@@ -44,6 +44,12 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: preview --name pr-${{ github.event.pull_request.number }}
 
+      - name: Add preview link to workflow summary
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.preview-url }}
+        run: |
+          echo "Preview: $PREVIEW_URL" >> "$GITHUB_STEP_SUMMARY"
+
   cleanup:
     name: Delete preview
     if: github.event.action == 'closed'
