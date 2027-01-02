@@ -3,3 +3,4 @@ channels:
   - conda-forge
 dependencies:
   - nodejs=26
+  - gh

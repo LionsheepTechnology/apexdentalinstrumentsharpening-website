@@ -4,7 +4,6 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, closed]
 
-# Closing a PR cancels any in-flight deploy before its preview is deleted.
 concurrency:
   group: preview-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -14,6 +13,7 @@ permissions:
 
 jobs:
   preview:
+    name: Deploy preview
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -21,14 +21,23 @@ jobs:
       contents: read
       deployments: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
-      - run: npm ci
-      - run: npm run build
-      - uses: cloudflare/wrangler-action@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
+
+      - name: Deploy preview
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -36,20 +45,28 @@ jobs:
           gitHubToken: ${{ github.token }}
 
   cleanup:
+    name: Delete preview
     if: github.event.action == 'closed'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - name: Check out code
+        uses: actions/checkout@v7
         with:
           # The PR merge ref may not exist once the PR is closed.
           ref: ${{ github.event.pull_request.head.sha }}
-      - uses: actions/setup-node@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
           node-version: 26
           cache: npm
-      - run: npm ci
-      - uses: cloudflare/wrangler-action@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Delete preview
+        uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
