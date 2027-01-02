@@ -1,10 +1,17 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "vite-spa-worker",
+  "name": "apexdentalinstrumentsharpening",
   "compatibility_date": "2026-12-27",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page"
   },
+  // Production is served only from the custom domains; previews use workers.dev.
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "apexdentalinstrumentsharpening.com", "custom_domain": true },
+    { "pattern": "www.apexdentalinstrumentsharpening.com", "custom_domain": true }
+  ],
   "previews": {}
 }
