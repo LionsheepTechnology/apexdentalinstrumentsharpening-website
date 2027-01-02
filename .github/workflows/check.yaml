@@ -1,0 +1,84 @@
+name: Check
+
+on: pull_request
+
+concurrency:
+  group: check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint HTML
+        run: npm run lint
+
+  size-limits:
+    name: Size limits
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build site
+        run: npm run build
+
+      - name: Check size limits
+        # Turns on pipefail, so going over a limit fails the step despite the pipe.
+        shell: bash
+        run: npm run --silent size | tee "$GITHUB_STEP_SUMMARY"
+
+  size-comparison:
+    name: Size comparison
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      # Installs and builds both the PR and its base branch.
+      - name: Compare size with base branch
+        uses: preactjs/compressed-size-action@v2
+        with:
+          pattern: "dist/**/*"
+          # Ignore the hash Vite adds to filenames, e.g. main-BbRluUcX.css.
+          strip-hash: '-([\w-]{8})\.\w+$'

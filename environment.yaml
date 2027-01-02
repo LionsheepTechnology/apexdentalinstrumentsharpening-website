@@ -1,0 +1,6 @@
+name: apex-dental-dev
+channels:
+  - conda-forge
+dependencies:
+  - nodejs=26
+  - gh
